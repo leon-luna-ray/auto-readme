@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "auto-readme",
+  "main": "./.output/server/index.mjs",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [{ "pattern": "auto-readme.rayluna.app", "custom_domain": true }],
+  // Explicit because adding routes turns the workers.dev address off by default
+  "workers_dev": true,
+  // Per IP, per Cloudflare location. period must be 10 or 60 seconds
+  "ratelimits": [
+    { "name": "API_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "assets": {
+    "directory": "./.output/public",
+    "binding": "ASSETS"
+  }
+}

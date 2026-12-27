@@ -1,114 +1,76 @@
 # Auto-README
 
-## Description
+[![Deploy to Cloudflare Workers](https://github.com/leon-luna-ray/auto-readme/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/leon-luna-ray/auto-readme/actions/workflows/deploy.yml)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fauto-readme.rayluna.app&label=website)](https://auto-readme.rayluna.app/)
+[![Last commit](https://img.shields.io/github/last-commit/leon-luna-ray/auto-readme/main)](https://github.com/leon-luna-ray/auto-readme/commits/main)
+[![Node version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fleon-luna-ray%2Fauto-readme%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&color=339933)](./package.json)
+[![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](https://opensource.org/licenses/MIT)
 
-Auto-README is an AI-powered Nuxt.js application designed to streamline the creation of professional README files. Styled with a command-line/computer terminal interface, this project blends modern web technologies with artificial intelligence.
+Answer a few questions about your project in a retro terminal, and Google Gemini writes a `README.md` for you to download. It started as a Node.js command-line tool and is now a web app.
 
-Initially conceived as a Node.js CLI tool, Auto-README has been refactored into an accessible online platform. Users are guided through a series of questions, and their responses are then processed by Google's Generative AI to automatically generate a comprehensive and well-structured `README.md` file suitable for any project.
+[🚀 https://auto-readme.rayluna.app/](https://auto-readme.rayluna.app/)
 
-## Live Demo
+![Auto-README with a finished set of answers in the green hacker theme](./docs/images/auto-readme.png)
 
-[https://auto-readme.pages.dev/](https://auto-readme.pages.dev/)
+## Features
 
-## Screenshot
+- **Six questions:** title, description, technologies, app URL, repo URL and image. Only the title is required.
+- **AI-written file:** Gemini turns the answers into a structured README, which downloads as `README.md`.
+- **Three themes:** hacker green, blue screen, and black on white. Your choice is remembered.
+- **Keyboard friendly:** press <kbd>Y</kbd> or <kbd>N</kbd> at each prompt and <kbd>Enter</kbd> after each answer.
 
-![Auto-README Screenshot](./assets/img/screen-2.png)
+## Setup
+
+You need [pnpm](https://pnpm.io/installation) and the Node version in `.nvmrc`.
+
+1. Create an API key in [Google AI Studio](https://aistudio.google.com/).
+2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to the key.
+3. Install and run:
+
+   ```sh
+   pnpm install
+   pnpm dev
+   ```
+
+The app runs at `http://localhost:3000`.
+
+| Command | What it does |
+|---|---|
+| `pnpm typecheck` | Checks types |
+| `pnpm build` | Builds the Worker |
+| `pnpm preview` | Builds, then runs the Worker locally |
+
+## Deployment
+
+One Cloudflare Worker serves the site and the API. Pushing to `main` deploys it with GitHub Actions. The repo's `production` environment needs:
+
+- Secrets: `CLOUDFLARE_API_TOKEN` and `GEMINI_API_KEY`
+- Variable: `CLOUDFLARE_ACCOUNT_ID`
 
 ## Technologies
 
-This project leverages a powerful stack of modern web development and AI technologies:
-
-*   **[Nuxt](https://nuxt.com/)** - Intuitive Vue Framework for full-stack applications.
-*   **[TypeScript](https://www.typescriptlang.org/)** - Strongly typed superset of JavaScript for enhanced developer experience and code quality.
-*   **[Tailwind CSS](https://tailwindcss.com/)** - A utility-first CSS framework for rapidly building custom designs.
-*   **[Vue.js](https://vuejs.org/)** - The progressive JavaScript framework powering the frontend UI.
-*   **[Cloudflare Pages](https://pages.cloudflare.com/)** - For lightning-fast global deployment and serverless functions.
-*   **[Google AI Studio](https://ai.google.dev/)** - The core AI engine for generating README content.
-
-## Installation
-
-To set up and run Auto-README locally, follow these steps:
-
-### Prerequisites
-
-*   [Node.js](https://nodejs.org/) (LTS version recommended)
-*   [pnpm](https://pnpm.io/) (or npm/yarn)
-
-### Setup
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/leon-luna-ray/auto-readme.git
-    cd auto-readme
-    ```
-
-2.  **Install dependencies:**
-    ```bash
-    pnpm install
-    # Or using npm: npm install
-    # Or using yarn: yarn install
-    ```
-
-3.  **Configure Environment Variables:**
-    This project requires a Google Generative AI API key to function.
-    Create a `.env` file in the root of the project and add your API key:
-
-    ```dotenv
-    NUXT_PUBLIC_GOOGLE_API_KEY="YOUR_GOOGLE_AI_STUDIO_API_KEY"
-    ```
-    You can obtain an API key from [Google AI Studio](https://ai.google.dev/).
-
-## Usage
-
-### Running Locally
-
-After installation and configuration, you can run the application in development mode:
-
-```bash
-pnpm run dev
-# Or using npm: npm run dev
-# Or using yarn: yarn dev
-```
-
-The application will typically be accessible at `http://localhost:3000`.
-
-### Generating a README
-
-Once the application is running (locally or via the live demo):
-
-1.  Navigate to the application URL.
-2.  Follow the prompts in the terminal-like interface.
-3.  Answer the questions about your project.
-4.  The AI will then generate a professional README for you, which you can copy and use in your projects.
-
-## Contributing
-
-Contributions are welcome! If you have suggestions, bug reports, or want to contribute to the codebase, please feel free to:
-
-1.  Fork the repository.
-2.  Create a new branch (`git checkout -b feature/your-feature-name` or `bugfix/issue-description`).
-3.  Make your changes.
-4.  Commit your changes (`git commit -m 'feat: Add new feature'` or `fix: Resolve bug #123`).
-5.  Push to the branch (`git push origin feature/your-feature-name`).
-6.  Open a Pull Request.
-
-Please ensure your code adheres to the project's coding style and includes appropriate tests if applicable.
+- Nuxt and Vue
+- TypeScript
+- Tailwind CSS
+- Pinia
+- Google Gemini
+- Cloudflare Workers
+- GitHub Actions
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
-## Contact
-
-### Author: Ray Luna
-
-If you have any questions about the repo, open an issue or contact me directly at:
-
-- E-Mail: leon.luna.ray@gmail.com
-- GitHub: [leon-luna-ray](https://github.com/leon-luna-ray)
+This project is licensed under the [MIT](https://opensource.org/licenses/MIT) license.
 
 ## Links
 
-- [View Project](https://auto-readme.pages.dev/)
-- [Code Repository](https://github.com/leon-luna-ray/auto-readme/)
-- [More Info](https://rayluna.dev/projects/auto-readme/)
+- Live site: [https://auto-readme.rayluna.app/](https://auto-readme.rayluna.app/)
+- App URL: [https://auto-readme.leon-luna-ray.workers.dev/](https://auto-readme.leon-luna-ray.workers.dev/)
+- Repo: [https://github.com/leon-luna-ray/auto-readme/](https://github.com/leon-luna-ray/auto-readme/)
+
+## Contact
+
+Author: Ray Luna
+
+- E-Mail: leon.luna.ray@gmail.com
+- GitHub: [leon-luna-ray](https://github.com/leon-luna-ray/)
+- Website: [https://www.rayluna.dev/](https://www.rayluna.dev/)

@@ -1,140 +1,82 @@
-import { ref, computed, watch } from 'vue';
+import { ref, computed } from 'vue';
 import { defineStore } from 'pinia';
 
-import type { Question } from '~/interfaces/Quteston';
+import type { Question } from '~/interfaces/Question';
+import { content } from '~/lib/content';
+
+type Status = 'idle' | 'generating' | 'done' | 'error';
+
+const ERROR_TEXT = 'Something went wrong and your README was not created.';
+const RATE_LIMIT_TEXT = 'Too many requests. Wait a minute before trying again.';
+
+const downloadMarkdown = (markdown: string) => {
+  const url = URL.createObjectURL(new Blob([markdown], { type: 'text/markdown' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'README.md';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
 
 export const useFormStore = defineStore('form', () => {
   // State
-  const isFormStarted = ref<boolean>(false);
-  const questions = ref<Question[]>([]);
-  const currentLength = ref<number>(1);
-  const activeIndex = ref<number>(0);
-  const responseData = ref<string | null>(null);
+  const isFormStarted = ref(false);
+  const questions = ref<Question[]>(content.questions.map((question) => ({ ...question, value: '' })));
+  const activeIndex = ref(0);
+  const status = ref<Status>('idle');
+  const errorText = ref('');
 
   // Computed
-  const displayQuestions = computed<Question[] | null>(() => {
-    if (questions.value.length) {
-      return questions.value.slice(0, currentLength.value);
-    }
-    return null;
-  });
+  const displayQuestions = computed(() => questions.value.slice(0, activeIndex.value + 1));
+  const isFormReady = computed(() => activeIndex.value >= questions.value.length);
 
-  const isFormReady = computed<boolean>(() => {
-    if (
-      questions.value?.length &&
-      activeIndex.value === currentLength.value - 1
-    ) {
-      const lastQuestion = questions.value[questions.value.length - 1];
-      return lastQuestion && typeof lastQuestion === 'object' && 'value' in lastQuestion;
-    }
-    return false;
-  });
-
-  const templates = computed<string[]>(() => {
-    if (!isFormReady.value) return [];
-    return questions.value.map((item) => {
-      return item.value;
-    }).filter(Boolean);
-  });
-
-  // Setters
-  const setIsFormStarted = () => {
+  // Methods
+  const startForm = () => {
     isFormStarted.value = true;
   };
 
-  const setQuestions = (newQuestions: Question[]) => {
-    questions.value = newQuestions;
-  };
-
-  const setIsIndexActive = (index: number, isActive: boolean) => {
-    questions.value[index].isActive = isActive;
-  };
-
-  const setCurrentLength = (length: number) => {
-    currentLength.value = length;
-  };
-
-  // Methods
-  const isIndexActive = (index: number): boolean => {
-    return questions.value[index].isActive || false;
-  };
-
-  const handleNextQuestion = () => {
-    if (questions.value?.length === activeIndex.value - 1) {
-      handleSubmit();
-    } else {
-      currentLength.value++;
-      activeIndex.value++;
-    }
-  };
-
-  const generateMarkdown = (): string => {
-    let mdContent = '';
-
-    if (templates.value?.length) {
-      templates.value.forEach((template) => {
-        mdContent += `${template}\n\n`;
-      });
-    }
-
-    return mdContent.trim();
+  const completeQuestion = (index: number) => {
+    if (index === activeIndex.value) activeIndex.value++;
   };
 
   const handleSubmit = async () => {
+    if (status.value === 'generating') return;
+    status.value = 'generating';
+
     try {
-      console.log('try form submit')
       const response = await fetch('/api/generate', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(questions.value.reduce((acc, question) => {
-          acc[question.name] = question.value;
-          return acc;
-        }, {} as Record<string, string>)),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(questions.value.map(({ name, value }) => [name, value]))),
       });
 
-      const data = await response.json();
-
-      if (data.success) {
-        console.log('Form submitted successfully:', data.response);
-        // Auto-download the markdown file
-        const blob = new Blob([data.response], { type: 'text/markdown' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'README.md';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      } else {
-        console.error('Form submission failed:', data.error);
+      if (!response.ok) {
+        errorText.value = response.status === 429 ? RATE_LIMIT_TEXT : ERROR_TEXT;
+        status.value = 'error';
+        return;
       }
-    } catch (error) {
-      console.error('Error occurred while submitting form:', error);
+
+      const { markdown } = await response.json() as { markdown: string };
+      downloadMarkdown(markdown);
+      status.value = 'done';
+    } catch {
+      errorText.value = ERROR_TEXT;
+      status.value = 'error';
     }
   };
 
-  // watch(isFormStarted, (newValue) => {
-  //   if (!newValue) return;
-  //   handleSubmit();
-  // });
-
   return {
     activeIndex,
-    currentLength,
     displayQuestions,
-    isFormStarted,
+    errorText,
     isFormReady,
+    isFormStarted,
     questions,
-    templates,
+    status,
+    completeQuestion,
     handleSubmit,
-    handleNextQuestion,
-    isIndexActive,
-    setIsFormStarted,
-    setIsIndexActive,
-    setQuestions,
-    setCurrentLength,
+    startForm,
   };
 });

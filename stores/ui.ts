@@ -5,7 +5,9 @@ export const useUiStore = defineStore('ui', () => {
   // State
   const indicator = '>>>>>> ';
   const theme = useCookie('auto-readme-theme', {
-    default: () => 'hacker'
+    default: () => 'hacker',
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: 'lax',
   });
 
   // Methods
