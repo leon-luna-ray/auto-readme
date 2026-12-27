@@ -64,7 +64,7 @@ This project is licensed under the [MIT](https://opensource.org/licenses/MIT) li
 ## Links
 
 - Live site: [https://auto-readme.rayluna.app/](https://auto-readme.rayluna.app/)
-- App URL: [https://auto-readme.leon-luna-ray.workers.dev/](https://auto-readme.leon-luna-ray.workers.dev/)
+- App URL: [https://auto-readme.rayluna.workers.dev/](https://auto-readme.rayluna.workers.dev/)
 - Repo: [https://github.com/leon-luna-ray/auto-readme/](https://github.com/leon-luna-ray/auto-readme/)
 
 ## Contact
