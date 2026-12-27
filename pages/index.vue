@@ -1,27 +1,40 @@
 <template>
-  <div id="vue-app" :class="['py-4', ui.theme]">
+  <div class="py-4 grow">
     <div class="container">
       <main class="main flex-col-2">
         <div class="intro flex-col-2">
           <TerminalText :string="content.intro" :speed="500" />
-          <div v-if="isReady" class="flex gap-x-4">
-            <p><span v-if="!formStore.isFormStarted" class="animate-pulse">{{ ui.indicator }}</span> {{
+          <div v-if="isReady" class="flex flex-wrap gap-x-4">
+            <p><span v-if="!formStore.isFormStarted" class="indicator" aria-hidden="true">{{ ui.indicator }}</span> {{
               content.ready_text }}</p>
-            <BooleanSelector @true="formStore.setIsFormStarted" @false="reloadPage" />
+            <BooleanSelector :label="content.ready_text" @true="formStore.startForm" @false="reloadPage" />
           </div>
         </div>
-        <Form v-if="formStore.isFormStarted" :questions="content.questions" />
+        <Form v-if="formStore.isFormStarted" />
 
-        <div v-if="formStore.isFormReady" class="flex gap-x-4" ref="downloadRef">
-          <p><span class="animate-pulse">{{ ui.indicator }}</span> {{ content.download_text }}</p>
-          <BooleanSelector @true="formStore.handleSubmit" @false="reloadPage" />
+        <div ref="statusRef" class="flex-col-1" aria-live="polite">
+          <div v-if="formStore.isFormReady" class="flex flex-wrap gap-x-4">
+            <p><span v-if="status === 'idle'" class="indicator" aria-hidden="true">{{ ui.indicator }}</span> {{
+              content.download_text }}</p>
+            <BooleanSelector :label="content.download_text" @true="formStore.handleSubmit" @false="reloadPage" />
+          </div>
+          <p v-if="status === 'generating'"><span class="indicator" aria-hidden="true">{{ ui.indicator }}</span> {{
+            content.generating_text }}</p>
+          <p v-if="status === 'done'">{{ content.done_text }}</p>
+          <template v-if="status === 'error'">
+            <p>{{ formStore.errorText }}</p>
+            <div class="flex flex-wrap gap-x-4">
+              <p><span class="indicator" aria-hidden="true">{{ ui.indicator }}</span> {{ content.retry_text }}</p>
+              <BooleanSelector :label="content.retry_text" @true="formStore.handleSubmit" @false="reloadPage" />
+            </div>
+          </template>
         </div>
       </main>
     </div>
   </div>
 </template>
+
 <script setup lang="ts">
-import type { Content } from '~/interfaces/Content'
 import { storeToRefs } from 'pinia';
 import { useUiStore } from '~/stores/ui'
 import { useFormStore } from '~/stores/form'
@@ -30,7 +43,6 @@ import { content } from '~/lib/content'
 
 import BooleanSelector from '~/components/BooleanSelector.vue'
 import Form from '~/components/Form.vue'
-import ThemeControls from '~/components/ThemeControls.vue'
 import TerminalText from '~/components/TerminalText.vue'
 
 // Store
@@ -38,33 +50,26 @@ const ui = useUiStore();
 const formStore = useFormStore();
 
 // State
-const { isFormReady } = storeToRefs(formStore);
+const { isFormReady, status } = storeToRefs(formStore);
 const isReady = ref(false);
-const downloadRef = ref<HTMLElement | null>(null);
+const statusRef = ref<HTMLElement | null>(null);
+
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Methods
 const reloadPage = () => {
   location.reload()
 }
-const scrollToBottom = async () => {
-  if (!downloadRef.value) return;
-  await new Promise(resolve => setTimeout(resolve, 100));
-  downloadRef.value.scrollIntoView({ behavior: 'smooth' });
-};
-const setisReady = async (value: boolean) => {
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  isReady.value = value;
-}
 
 // Watchers
-watch(isFormReady, () => {
-  console.log('form is ready')
-  scrollToBottom();
-})
+watch([isFormReady, status], () => {
+  statusRef.value?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'end' });
+}, { flush: 'post' })
 
 // Lifecycle
 onMounted(() => {
-  formStore.setQuestions(content.questions);
-  setisReady(true);
+  setTimeout(() => {
+    isReady.value = true;
+  }, prefersReducedMotion() ? 0 : 2000);
 })
 </script>

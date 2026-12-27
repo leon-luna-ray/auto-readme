@@ -2,9 +2,22 @@ body {
   @apply font-anonymous text-[1.25rem] underline-offset-4;
 }
 
+#__nuxt {
+  @apply flex flex-col min-h-dvh;
+}
+
+:focus-visible:not(input) {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.indicator {
+  @apply animate-pulse motion-reduce:animate-none;
+}
+
 h1,
 .h1 {
-  @apply text-[4rem] font-bold;
+  @apply text-[clamp(2.5rem,11vw,4rem)] font-bold;
 }
 
 h2,
@@ -45,7 +58,7 @@ body.hacker input {
 }
 
 body.hacker h1 {
-  @apply text-[5rem];
+  @apply text-[clamp(2.5rem,14vw,5rem)];
 }
 
 body.hacker * {

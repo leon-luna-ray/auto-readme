@@ -1,18 +1,18 @@
 <template>
-    <div>
-        <span>[</span>
-        <span :class="[isClickable, hoverStateColors]" @click="handleTrue">Y</span>
-        <span> / </span>
-        <span :class="[isClickable, hoverStateColors]" @click="handleFalse">N</span>
-        <span>]</span>
+    <div role="group" :aria-label="label">
+        <span aria-hidden="true">[</span>
+        <button type="button" aria-label="Yes" :class="buttonClasses" :disabled="isComplete" @click="handleTrue">Y</button>
+        <span aria-hidden="true"> / </span>
+        <button type="button" aria-label="No" :class="buttonClasses" :disabled="isComplete" @click="handleFalse">N</button>
+        <span aria-hidden="true">]</span>
     </div>
 </template>
 
 <script setup lang="ts">
-import { useUiStore } from '~~/stores/ui';
+import { useUiStore } from '~/stores/ui';
 
-// Emits
-const emit = defineEmits(['true', 'false']);
+defineProps<{ label: string }>();
+const emit = defineEmits<{ true: []; false: [] }>();
 
 // Store
 const ui = useUiStore();
@@ -21,40 +21,30 @@ const ui = useUiStore();
 const isComplete = ref(false);
 
 // Computed
-const isClickable = computed(() => ({
-    'hover:cursor-pointer': !isComplete.value,
-}))
-const hoverStateColors = computed(() => ({
-    'hover:bg-hacker-green hover:text-black hover:p-1': !isComplete.value && ui.theme === 'hacker',
-    'hover:bg-white hover:text-bsod-blue hover:p-1': !isComplete.value && ui.theme === 'bsod',
-    'hover:bg-black hover:text-white hover:p-1': !isComplete.value && ui.theme === '',
-}))
+const buttonClasses = computed(() => isComplete.value ? '' : {
+    'hover:cursor-pointer hover:p-1': true,
+    'hover:bg-hacker-green hover:text-black': ui.theme === 'hacker',
+    'hover:bg-white hover:text-bsod-blue': ui.theme === 'bsod',
+    'hover:bg-black hover:text-white': ui.theme === 'basic',
+});
 
 // Methods
 const handleTrue = () => {
-    if (!isComplete.value) {
-        isComplete.value = true;
-        emit('true')
-    }
-}
-const handleFalse = () => {
-    if (!isComplete.value) {
-        isComplete.value = true;
-        emit('false')
-    }
-}
-const handleKeyup = (event: KeyboardEvent) => {
-    if (event.key === 'y' || event.key === 'Y') {
-        handleTrue();
-    } else if (event.key === 'n' || event.key === 'N') {
-        handleFalse();
-    }
+    if (isComplete.value) return;
+    isComplete.value = true;
+    emit('true');
 };
-
-// Watchers
-watch(isComplete, () => {
-    window.removeEventListener('keyup', handleKeyup);
-})
+const handleFalse = () => {
+    if (isComplete.value) return;
+    isComplete.value = true;
+    emit('false');
+};
+const handleKeyup = (event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'y') handleTrue();
+    if (key === 'n') handleFalse();
+};
 
 // Lifecycle
 onMounted(() => {
