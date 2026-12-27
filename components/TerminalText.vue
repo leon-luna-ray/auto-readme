@@ -1,74 +1,38 @@
 <template>
-    <div v-if="lines?.length">
-        <div class="terminal-text text-[1.25rem]">
-            <div v-for="(line, index) in lines" :key="index" :class="{ 'opacity-0': !lineVisible[index] }">
-                {{ line }}
-            </div>
+    <div class="terminal-text text-[1.25rem]">
+        <div v-for="(line, index) in lines" :key="index" class="max-sm:inline"
+            :class="{ 'opacity-0 motion-reduce:opacity-100': index >= visibleCount }">
+            {{ line + ' ' }}
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+const props = withDefaults(defineProps<{ string: string; speed?: number }>(), { speed: 100 });
 
-const props = defineProps({
-    string: {
-        type: String,
-        required: true,
-    },
-    speed: {
-        type: Number,
-        required: false,
-        default: 100,
-    },
-    delay: {
-        type: Number,
-        required: false,
-        default: 0,
-    },
-})
+const WORDS_PER_LINE = 10;
 
 // State
-import type { Ref } from 'vue';
-const lines: Ref<string[]> = ref([]);
-const lineVisible = ref(Array(lines.value?.length).fill(false));
+const visibleCount = ref(0);
+const timers: ReturnType<typeof setTimeout>[] = [];
 
-// Methods
-const breakIntroIntoLines = (intro: string) => {
-    const words = intro.split(' ');
-    const lines = [];
-    let currentLine = '';
-
-    for (const word of words) {
-        if ((currentLine + word).split(' ').length <= 10) {
-            currentLine += (currentLine ? ' ' : '') + word;
-        } else {
-            lines.push(currentLine);
-            currentLine = word;
-        }
+// Computed
+const lines = computed(() => {
+    const words = props.string.split(' ');
+    const result: string[] = [];
+    for (let i = 0; i < words.length; i += WORDS_PER_LINE) {
+        result.push(words.slice(i, i + WORDS_PER_LINE).join(' '));
     }
-
-    if (currentLine) {
-        lines.push(currentLine);
-    }
-
-    return lines;
-};
-const setLines = () => {
-    lines.value = breakIntroIntoLines(props.string);
-}
-const revealLines = () => {
-    lines.value?.forEach((_line, index) => {
-        setTimeout(() => {
-            lineVisible.value[index] = true;
-        }, props.delay + index * props.speed);
-    });
-}
-
+    return result;
+});
 
 // Lifecycle
 onMounted(() => {
-    setLines();
-    revealLines();
+    lines.value.forEach((_line, index) => {
+        timers.push(setTimeout(() => {
+            visibleCount.value = index + 1;
+        }, index * props.speed));
+    });
 });
+onBeforeUnmount(() => timers.forEach(clearTimeout));
 </script>

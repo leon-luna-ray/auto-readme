@@ -1,6 +1,6 @@
 <template>
     <header>
-        <div class="container flex justify-between items-center">
+        <div class="container flex flex-wrap justify-between items-center gap-x-4">
             <h1>{{ content.title }}</h1>
             <ThemeControls />
         </div>
