@@ -16,7 +16,9 @@ jobs:
   deploy:
     name: Deploy to Cloudflare Workers
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: https://auto-readme.rayluna.app/
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
